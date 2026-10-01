@@ -39,6 +39,42 @@
       </div>
     @endif
 
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+      <div class="card" style="padding: 1.25rem; margin: 0;">
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Exercises This Week</p>
+        <h2 style="margin-top: 0.5rem; font-size: 2rem;">{{ $weeklySessionCount }}</h2>
+        <p style="color: var(--text-muted); margin-top: 0.35rem;">Completed workout sessions</p>
+      </div>
+      <div class="card" style="padding: 1.25rem; margin: 0;">
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Current Streak</p>
+        <h2 style="margin-top: 0.5rem; font-size: 2rem;">{{ $streak }} <span style="font-size: 1rem; font-weight: normal;">{{ Str::plural('day', $streak) }}</span></h2>
+        <p style="color: var(--text-muted); margin-top: 0.35rem;">Consecutive days with a workout</p>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 1.5rem; margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+          <h2 style="margin-bottom: 0.35rem;">Weekly Exercise Activity</h2>
+          <p style="color: var(--text-muted);">{{ $weekStart->format('M d') }} - {{ $weekStart->copy()->addDays(6)->format('M d, Y') }}</p>
+        </div>
+        <span style="color: var(--primary); font-weight: bold;">{{ $weeklySessionCount }} total</span>
+      </div>
+
+      @php($maxWeeklyExercises = max(1, $weeklyExerciseCounts->max()))
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.75rem; align-items: end; min-height: 180px;">
+        @foreach ($weeklyExerciseCounts as $day => $count)
+          <div style="display: grid; grid-template-rows: 1.5rem 120px 1.5rem; gap: 0.5rem; align-items: end; text-align: center;">
+            <strong style="font-size: 0.9rem;">{{ $count }}</strong>
+            <div style="height: 120px; display: flex; align-items: end; justify-content: center; border-bottom: 1px solid #333;">
+              <div title="{{ $count }} {{ Str::plural('exercise', $count) }} on {{ $day }}" style="width: min(2.5rem, 70%); height: {{ $count ? max(10, ($count / $maxWeeklyExercises) * 100) : 2 }}%; background: var(--primary); border-radius: 4px 4px 0 0;"></div>
+            </div>
+            <span style="color: var(--text-muted); font-size: 0.8rem;">{{ $day }}</span>
+          </div>
+        @endforeach
+      </div>
+    </div>
+
     @if ($workoutSessions->isEmpty())
       <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
         <p style="font-size: 1.1rem; margin-bottom: 1rem;">No workouts logged yet.</p>

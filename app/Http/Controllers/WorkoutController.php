@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\WorkoutSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class WorkoutController extends Controller
 {
@@ -15,7 +16,38 @@ class WorkoutController extends Controller
      */
     public function index()
     {
-        $workoutSessions = Auth::user()->workoutSessions()->latest()->get();
+        $user = Auth::user();
+        $workoutSessions = $user->workoutSessions()->latest()->get();
+
+        $weekStart = Carbon::now()->startOfWeek(Carbon::MONDAY)->startOfDay();
+        $weekEnd = $weekStart->copy()->addDays(6)->endOfDay();
+        $weeklySessions = $user->workoutSessions()
+            ->whereBetween('created_at', [$weekStart, $weekEnd])
+            ->latest()
+            ->get();
+        $weeklyExerciseCounts = collect(range(0, 6))->mapWithKeys(function (int $day) use ($weekStart, $weeklySessions) {
+            $date = $weekStart->copy()->addDays($day);
+
+            return [$date->format('D') => $weeklySessions->filter(
+                fn (WorkoutSession $session) => $session->created_at->isSameDay($date)
+            )->count()];
+        });
+
+        $activeDates = $user->workoutSessions()
+            ->pluck('created_at')
+            ->map(fn ($date) => Carbon::parse($date)->toDateString())
+            ->unique()
+            ->values()
+            ->all();
+        $streakDate = Carbon::today();
+        if (! in_array($streakDate->toDateString(), $activeDates, true)) {
+            $streakDate->subDay();
+        }
+        $streak = 0;
+        while (in_array($streakDate->toDateString(), $activeDates, true)) {
+            $streak++;
+            $streakDate->subDay();
+        }
 
         $stats = [
             'total_users' => User::count(),
@@ -24,7 +56,14 @@ class WorkoutController extends Controller
             'total_exercises' => Exercise::count(),
         ];
 
-        return view('dashboard', ['workoutSessions' => $workoutSessions, 'stats' => $stats]);
+        return view('dashboard', [
+            'workoutSessions' => $workoutSessions,
+            'stats' => $stats,
+            'weeklyExerciseCounts' => $weeklyExerciseCounts,
+            'weeklySessionCount' => $weeklySessions->count(),
+            'streak' => $streak,
+            'weekStart' => $weekStart,
+        ]);
     }
 
     /**

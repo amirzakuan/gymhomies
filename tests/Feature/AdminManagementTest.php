@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\WorkoutSession;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -41,5 +43,39 @@ class AdminManagementTest extends TestCase
             'name' => 'Barbell Row',
             'category' => 'Back',
         ]);
+    }
+
+    public function test_dashboard_shows_weekly_exercises_and_current_streak_for_admin(): void
+    {
+        Carbon::setTestNow('2026-09-05 12:00:00');
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        foreach (['2026-09-01', '2026-09-03', '2026-09-04'] as $date) {
+            $session = WorkoutSession::create([
+                'user_id' => $admin->id,
+                'exercise_name' => 'Squat',
+                'sets' => 3,
+                'reps' => 10,
+            ]);
+            $session->timestamps = false;
+            $session->created_at = Carbon::parse($date . ' 09:00:00');
+            $session->updated_at = Carbon::parse($date . ' 09:00:00');
+            $session->save();
+        }
+
+        $this->actingAs($admin)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('weeklySessionCount', 3)
+            ->assertViewHas('streak', 2)
+            ->assertViewHas('weeklyExerciseCounts', fn ($counts) => $counts->get('Mon') === 0
+                && $counts->get('Tue') === 1
+                && $counts->get('Wed') === 0
+                && $counts->get('Thu') === 1
+                && $counts->get('Fri') === 1
+                && $counts->get('Sat') === 0
+                && $counts->get('Sun') === 0);
+
+        Carbon::setTestNow();
     }
 }
