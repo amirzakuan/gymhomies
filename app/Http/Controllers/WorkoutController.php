@@ -32,6 +32,9 @@ class WorkoutController extends Controller
                 fn (WorkoutSession $session) => $session->created_at->isSameDay($date)
             )->count()];
         });
+        $weeklySessionsByDate = $weeklySessions->groupBy(
+            fn (WorkoutSession $session): string => $session->created_at->toDateString()
+        );
 
         $activeDates = $user->workoutSessions()
             ->pluck('created_at')
@@ -60,6 +63,7 @@ class WorkoutController extends Controller
             'workoutSessions' => $workoutSessions,
             'stats' => $stats,
             'weeklyExerciseCounts' => $weeklyExerciseCounts,
+            'weeklySessionsByDate' => $weeklySessionsByDate,
             'weeklySessionCount' => $weeklySessions->count(),
             'streak' => $streak,
             'weekStart' => $weekStart,

@@ -58,8 +58,8 @@ class AdminManagementTest extends TestCase
                 'reps' => 10,
             ]);
             $session->timestamps = false;
-            $session->created_at = Carbon::parse($date . ' 09:00:00');
-            $session->updated_at = Carbon::parse($date . ' 09:00:00');
+            $session->created_at = Carbon::parse($date.' 09:00:00');
+            $session->updated_at = Carbon::parse($date.' 09:00:00');
             $session->save();
         }
 
@@ -74,8 +74,32 @@ class AdminManagementTest extends TestCase
                 && $counts->get('Thu') === 1
                 && $counts->get('Fri') === 1
                 && $counts->get('Sat') === 0
-                && $counts->get('Sun') === 0);
+                && $counts->get('Sun') === 0)
+            ->assertViewHas('weeklySessionsByDate', fn ($sessionsByDate) => $sessionsByDate->get('2026-09-01')->first()->exercise_name === 'Squat')
+            ->assertSee('data-workout-day="2026-09-01"', false)
+            ->assertSee('data-workout-details="2026-09-01"', false);
 
         Carbon::setTestNow();
+    }
+
+    public function test_camera_workout_can_save_dumbbell_weight(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson('/workout/save', [
+                'exercise_name' => 'Bicep Curl (AI Detected)',
+                'sets' => 1,
+                'reps' => 12,
+                'weight' => 15.5,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('status', 'success');
+
+        $this->assertDatabaseHas('workout_sessions', [
+            'user_id' => $user->id,
+            'exercise_name' => 'Bicep Curl (AI Detected)',
+            'weight' => 15.5,
+        ]);
     }
 }
