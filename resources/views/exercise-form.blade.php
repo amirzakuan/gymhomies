@@ -1,12 +1,15 @@
 @extends('app')
 
 @section('content')
-<div class="card">
-  <h2 style="margin-bottom: 1.5rem;">Log Workout</h2>
+<section class="card narrow-form">
+  <div class="page-heading">
+    <h1>Log Workout</h1>
+    <span class="note">Show up. Put in work.</span>
+  </div>
 
   @if ($errors->any())
-    <div style="background: rgba(255, 51, 51, 0.2); border: 1px solid var(--danger); color: #ff9999; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem;">
-      <ul style="margin-left: 1.2rem; list-style-type: disc;">
+    <div class="alert-error err" role="alert">
+      <ul>
         @foreach ($errors->all() as $error)
           <li>{{ $error }}</li>
         @endforeach
@@ -17,29 +20,34 @@
   <form action="{{ route('workout.save') }}" method="POST">
     @csrf
 
-    <label for="exercise_name">Exercise Name</label>
-    <input type="text" id="exercise_name" name="exercise_name" placeholder="e.g., Dumbbell Curl" value="{{ old('exercise_name') }}" required>
+    <div class="field-grid">
+      <label class="f full" for="exercise_name">Exercise Name
+        <input type="text" id="exercise_name" name="exercise_name" placeholder="e.g., Dumbbell Curl" value="{{ old('exercise_name') }}" class="{{ $errors->has('exercise_name') ? 'field-error' : '' }}" required>
+      </label>
+      <label class="f" for="sets">Sets
+        <input type="number" id="sets" name="sets" min="1" value="{{ old('sets', 3) }}" class="{{ $errors->has('sets') ? 'field-error' : '' }}" required>
+      </label>
+      <label class="f" for="reps">Reps
+        <input type="number" id="reps" name="reps" min="1" value="{{ old('reps', 10) }}" class="{{ $errors->has('reps') ? 'field-error' : '' }}" required>
+      </label>
+      <label class="f" for="weight">Weight (lbs) <small>Optional</small>
+        <input type="number" id="weight" name="weight" step="0.5" min="0" value="{{ old('weight') }}" placeholder="Leave empty if not applicable" class="{{ $errors->has('weight') ? 'field-error' : '' }}">
+      </label>
+      <label class="f full" for="notes">Notes <small>Optional</small>
+        <textarea id="notes" name="notes" placeholder="Any additional notes about this workout..." rows="4" class="{{ $errors->has('notes') ? 'field-error' : '' }}">{{ old('notes') }}</textarea>
+      </label>
+    </div>
 
-    <label for="sets">Sets</label>
-    <input type="number" id="sets" name="sets" min="1" value="{{ old('sets', 3) }}" required>
-
-    <label for="reps">Reps</label>
-    <input type="number" id="reps" name="reps" min="1" value="{{ old('reps', 10) }}" required>
-
-    <label for="weight">Weight (lbs) - Optional</label>
-    <input type="number" id="weight" name="weight" step="0.5" min="0" value="{{ old('weight') }}" placeholder="Leave empty if not applicable">
-
-    <label for="notes">Notes - Optional</label>
-    <textarea id="notes" name="notes" placeholder="Any additional notes about this workout..." rows="4">{{ old('notes') }}</textarea>
-
-    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
-      <button type="submit" class="btn" style="flex: 1;">Save Workout</button>
-      <a href="{{ route('dashboard') }}" class="btn" style="flex: 1; text-align: center; text-decoration: none;">Cancel</a>
+    <div class="actions">
+      <button type="submit" class="btn pri">Save Workout</button>
+      <a href="{{ route('dashboard') }}" class="btn">Cancel</a>
     </div>
   </form>
 
-  <hr style="border: none; border-top: 1px solid #333; margin: 2rem 0;">
-  <p style="text-align: center; color: var(--text-muted); margin-bottom: 1rem;">Or use our AI-powered camera detector:</p>
-  <a href="{{ route('exercise.camera') }}" class="btn btn-secondary" style="width: 100%; text-align: center; text-decoration: none;">Open Camera Detector</a>
-</div>
+  <section class="soft camera-entry">
+    <h2>Train with the camera</h2>
+    <p class="muted">Get live rep counting and movement feedback. Camera video is not uploaded or stored.</p>
+    <a href="{{ route('exercise.camera') }}" class="btn">Open Camera Detector</a>
+  </section>
+</section>
 @endsection

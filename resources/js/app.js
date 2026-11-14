@@ -8,9 +8,9 @@ const FORM_TARGETS = {
         postureLimit: 50,
     },
     'Shoulder Press': {
-        minimumAngle: 30,
+        minimumAngle: 90,
         maximumAngle: 170,
-        angleTolerance: 30,
+        angleTolerance: 25,
         postureTarget: 180,
         postureTolerance: 15,
         postureLimit: 50,
@@ -54,22 +54,33 @@ export function calculateFormAccuracy({
             - Math.max(minimumObservedAngle, target.minimumAngle),
     );
     const rangeScore = Math.min(100, (observedRange / targetRange) * 100);
-    const postureDeviation = Math.abs(postureAngle - target.postureTarget);
-    const postureScore = Math.max(
-        0,
-        100
-            - (Math.max(0, postureDeviation - target.postureTolerance)
-                / (target.postureLimit - target.postureTolerance))
-                * 100,
-    );
+    const postureScore = Number.isFinite(postureAngle)
+        ? Math.max(
+            0,
+            100
+                - (Math.max(
+                    0,
+                    Math.abs(postureAngle - target.postureTarget) - target.postureTolerance,
+                )
+                    / (target.postureLimit - target.postureTolerance))
+                    * 100,
+        )
+        : null;
+    const availableScores = [
+        { score: angleScore, weight: 0.45 },
+        { score: rangeScore, weight: 0.35 },
+        ...(postureScore === null ? [] : [{ score: postureScore, weight: 0.2 }]),
+    ];
+    const availableWeight = availableScores.reduce((total, item) => total + item.weight, 0);
 
     return {
-        accuracy: Math.round(
-            angleScore * 0.45 + rangeScore * 0.35 + postureScore * 0.2,
-        ),
+        accuracy: Math.round(availableScores.reduce(
+            (total, item) => total + item.score * item.weight,
+            0,
+        ) / availableWeight),
         angle: Math.round(angleScore),
         range: Math.round(rangeScore),
-        posture: Math.round(postureScore),
+        posture: postureScore === null ? null : Math.round(postureScore),
     };
 }
 

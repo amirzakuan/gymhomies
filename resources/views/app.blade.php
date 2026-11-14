@@ -5,74 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>GymHomies - AI Exercise Analyzer</title>
-
-  <style>
-    :root {
-      --primary: #ccff00;
-      --bg-dark: #121212;
-      --card-bg: #1e1e1e;
-      --input-bg: #2a2a2a;
-      --text-light: #ffffff;
-      --text-muted: #aaaaaa;
-      --danger: #ff3333;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-light); min-height: 100vh; }
-
-    nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background-color: var(--card-bg); border-bottom: 1px solid #333; }
-    .logo { font-size: 1.5rem; font-weight: bold; }
-    .logo span { color: var(--primary); }
-    .nav-links { display: flex; list-style: none; gap: 1.5rem; align-items: center; }
-    .nav-links a, .nav-links button { color: var(--text-light); text-decoration: none; background: none; border: none; cursor: pointer; font-size: 1rem; }
-    .nav-links a:hover { color: var(--primary); }
-
-    .container { max-width: 850px; margin: 2rem auto; padding: 0 1rem; }
-    .card { background-color: var(--card-bg); padding: 2rem; border-radius: 12px; border: 1px solid #2a2a2a; margin-bottom: 1.5rem; }
-
-    .btn { background-color: var(--primary); color: #121212; padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
-    .btn-secondary { background: #333; color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-
-    input, select, textarea { width: 100%; padding: 0.75rem; margin-top: 0.5rem; margin-bottom: 1.2rem; background: var(--input-bg); border: 1px solid #444; color: #fff; border-radius: 6px; font-family: 'Segoe UI', sans-serif; }
-    label { color: var(--text-muted); font-size: 0.9rem; }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Big+Shoulders+Stencil+Display:wght@700;900&family=Permanent+Marker&family=Space+Mono:wght@400;700&display=swap">
+  @vite('resources/css/gymhomies.css')
   @yield('scripts')
 </head>
 <body>
 
+  <div class="decor" aria-hidden="true">
+    <svg width="760" height="560" viewBox="0 0 760 560" style="right:-200px;top:380px;transform:rotate(-8deg);opacity:.6"><defs><filter id="n" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><text x="20" y="470" fill="none" stroke="#FF1F3D" stroke-width="6" filter="url(#n)" style="font:900 560px 'Big Shoulders Stencil Display',sans-serif">GH</text></svg>
+    <svg width="420" height="320" viewBox="0 0 420 320" style="left:-90px;bottom:40px;transform:rotate(5deg);opacity:.45"><text x="10" y="270" fill="none" stroke="#FF1F3D" stroke-width="5" filter="url(#n)" style="font:900 320px 'Big Shoulders Stencil Display',sans-serif">GH</text></svg>
+  </div>
+
   @auth
-  <nav>
-    <div class="logo">Gym<span>Homies</span></div>
+  <nav class="nav">
+    <a class="logo" href="{{ route('dashboard') }}" aria-label="GymHomies home">
+      <img src="{{ asset('gymhomies-logo.png') }}" alt="GymHomies">
+    </a>
     <ul class="nav-links">
-      <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
-      <li><a href="{{ route('exercise') }}">Workout Engine</a></li>
+      <li><a class="{{ request()->routeIs('dashboard') ? 'on' : '' }}" href="{{ route('dashboard') }}">Dashboard</a></li>
+      <li><a class="{{ request()->routeIs('exercise', 'exercise.camera') ? 'on' : '' }}" href="{{ route('exercise') }}">Workout Engine</a></li>
       @if (Auth::user()->isAdmin())
-        <li><a href="{{ route('admin.users') }}">Admin Users</a></li>
-        <li><a href="{{ route('admin.exercises') }}">Manage Exercises</a></li>
+        <li><a class="{{ request()->routeIs('admin.users', 'admin.users.*', 'admin.admins.*') ? 'on' : '' }}" href="{{ route('admin.users') }}">Admin Users</a></li>
+        <li><a class="{{ request()->routeIs('admin.exercises', 'admin.exercises.*') ? 'on' : '' }}" href="{{ route('admin.exercises') }}">Exercises</a></li>
       @endif
-      <li style="display: flex; align-items: center; gap: 0.5rem;">
+      <li class="profile-nav">
         @if (Auth::user()->profile_picture)
           <img src="{{ asset('storage/' . Auth::user()->profile_picture) }}" alt="Profile"
-            style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);">
+            >
         @else
-          <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--input-bg); border: 2px solid var(--primary);"></div>
+          <div class="avatar-placeholder" aria-hidden="true"></div>
         @endif
-        <a href="{{ route('profile') }}">{{ Auth::user()->name }}</a>
+        <a class="{{ request()->routeIs('profile') ? 'on' : '' }}" href="{{ route('profile') }}">{{ Auth::user()->name }}</a>
       </li>
       <li>
-        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+        <form action="{{ route('logout') }}" method="POST">
           @csrf
-          <button type="submit">Logout</button>
+          <button type="submit">Sign out</button>
         </form>
       </li>
     </ul>
   </nav>
   @endauth
 
-  <div class="container">
+  <main class="wrap">
     @yield('content')
-  </div>
+  </main>
 
 </body>
 </html>

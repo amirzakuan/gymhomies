@@ -1,31 +1,35 @@
 @extends('app')
 
 @section('content')
-  <div class="card" style="max-width:480px;margin:2rem auto;">
-    <h2 style="margin-bottom:1rem;">Sign in</h2>
+  <section class="card auth-card">
+    <img class="logo-auth" src="{{ asset('gymhomies-logo.png') }}" alt="GymHomies">
+    <h1>Sign in</h1>
+    <p class="muted">Sign in to access your workout tracker.</p>
 
     @if($errors->any())
-      <div style="color:var(--danger);margin-bottom:1rem;">
+      <div class="alert-error err" role="alert">
         {{ $errors->first() }}
       </div>
     @endif
 
     <form method="POST" action="{{ url('/login') }}">
       @csrf
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email" value="{{ old('email') }}" required />
-
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" required />
-
-      <button class="btn" type="submit">Sign in</button>
+      <div class="field-grid">
+        <label class="f full" for="email">Email
+          <input id="email" name="email" type="email" value="{{ old('email') }}" class="{{ $errors->has('email') ? 'field-error' : '' }}" required />
+        </label>
+        <label class="f full" for="password">Password
+          <input id="password" name="password" type="password" class="{{ $errors->has('password') ? 'field-error' : '' }}" required />
+        </label>
+        <button class="btn pri full" type="submit">Sign in</button>
+      </div>
     </form>
 
-    <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid #333; padding-top: 1rem;">
-      <p style="color: var(--text-muted); font-size: 0.95rem;">
+    <div class="auth-footer">
+      <p class="muted">
         Don't have an account yet?
-        <a href="{{ route('register') }}" style="color: var(--primary); font-weight: bold; text-decoration: none; margin-left: 0.25rem;">Create an Account</a>
+        <a href="{{ route('register') }}">Create an Account</a>
       </p>
     </div>
-  </div>
+  </section>
 @endsection
