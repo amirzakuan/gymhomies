@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Models\WorkoutSession;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminManagementTest extends TestCase
@@ -80,6 +82,45 @@ class AdminManagementTest extends TestCase
             ->assertSee('data-workout-details="2026-09-01"', false);
 
         Carbon::setTestNow();
+    }
+
+    public function test_profile_picture_can_be_served_without_a_public_storage_link(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create([
+            'profile_picture' => 'profiles/avatar.png',
+        ]);
+        Storage::disk('public')->put('profiles/avatar.png', 'profile image');
+
+        $this->actingAs($user)
+            ->get(route('profile.picture', $user))
+            ->assertOk();
+    }
+
+    public function test_profile_picture_upload_updates_the_user_record(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $image = UploadedFile::fake()->createWithContent(
+            'avatar.png',
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='),
+        );
+
+        $this->actingAs($user)
+            ->post('/profile/update', [
+                'name' => $user->name,
+                'age' => $user->age,
+                'fitness_goal' => '',
+                'profile_picture' => $image,
+            ])
+            ->assertRedirect('/profile');
+
+        $user->refresh();
+
+        $this->assertNotNull($user->profile_picture);
+        Storage::disk('public')->assertExists($user->profile_picture);
     }
 
     public function test_camera_workout_can_save_dumbbell_weight(): void

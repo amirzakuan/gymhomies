@@ -26,7 +26,7 @@
         <div class="profile-upload">
           <div class="profile-photo">
           @if (Auth::user()->profile_picture)
-            <img src="{{ asset('storage/' . Auth::user()->profile_picture) }}" alt="Profile Picture"
+            <img src="{{ route('profile.picture', Auth::user()) }}" alt="Profile Picture"
               >
           @else
             <span>No Photo</span>

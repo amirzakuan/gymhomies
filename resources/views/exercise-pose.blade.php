@@ -20,7 +20,7 @@
   </div>
 
   <div id="dumbbell-weight-group" class="camera-weight">
-    <label class="f" for="dumbbell-weight">Dumbbell weight (lbs) <small>Optional</small>
+    <label class="f" for="dumbbell-weight">Dumbbell weight (KG) <small>Optional</small>
       <input id="dumbbell-weight" type="number" min="0.01" max="999999.99" step="0.01" inputmode="decimal" placeholder="Optional">
     </label>
   </div>
@@ -47,7 +47,7 @@
         <div class="score-row"><span>Range · 35%</span><div class="score-track"><span id="range-bar" class="score-fill"></span></div><span><span id="range-score">--</span>%</span></div>
         <div class="score-row"><span>Posture · 20%</span><div class="score-track"><span id="posture-bar" class="score-fill"></span></div><span><span id="posture-score">--</span>%</span></div>
       </div>
-      <p class="muted">Targets: curls 30°–170°, press 30°–170°, squat 90°–170°.</p>
+      <p class="muted">Targets: curls 30°–150°, press 90°–170°, squat 90°–170°.</p>
     </aside>
   </div>
 
@@ -162,7 +162,7 @@
       landmark
       && Number.isFinite(landmark.x)
       && Number.isFinite(landmark.y)
-      && (landmark.visibility == null || landmark.visibility >= 0.5)
+      && (landmark.visibility == null || landmark.visibility >= 0.65)
     );
   }
 
@@ -251,11 +251,11 @@
           if ([shoulder, elbow, wrist].every(isVisible)) {
             angle = getAngle(shoulder, elbow, wrist);
             hasAngle = true;
-            if (angle >= 140) {
+            if (angle >= 155) {
               stage = "down";
               document.getElementById('feedback').innerText = "Curl up!";
             }
-            if (angle <= 70 && stage === "down") {
+            if (angle <= 55 && stage === "down") {
               stage = "up";
               repCount++;
               document.getElementById('feedback').innerText = "Good curl! Lower down slowly.";
@@ -273,10 +273,10 @@
               shoulderPressSide.wrist,
             );
             hasAngle = true;
-            if (angle <= 110) {
+            if (angle <= 100) {
               stage = "down";
             }
-            if (angle >= 150 && stage === "down") {
+            if (angle >= 160 && stage === "down") {
               stage = "up";
               repCount++;
             }
@@ -304,11 +304,11 @@
           if ([hip, knee, ankle].every(isVisible)) {
             angle = getAngle(hip, knee, ankle);
             hasAngle = true;
-            if (angle >= 150) {
+            if (angle >= 160) {
               stage = "up";
               document.getElementById('feedback').innerText = "Squat down!";
             }
-            if (angle <= 100 && stage === "up") {
+            if (angle <= 90 && stage === "up") {
               stage = "down";
               repCount++;
               document.getElementById('feedback').innerText = "Good depth! Drive up.";

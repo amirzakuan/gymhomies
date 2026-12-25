@@ -1,27 +1,27 @@
 const FORM_TARGETS = {
     'Bicep Curl': {
         minimumAngle: 30,
-        maximumAngle: 170,
-        angleTolerance: 30,
-        postureTarget: 0,
-        postureTolerance: 15,
-        postureLimit: 50,
+        maximumAngle: 150,
+        angleTolerance: 20,
+        postureTarget: 180,
+        postureTolerance: 10,
+        postureLimit: 40,
     },
     'Shoulder Press': {
         minimumAngle: 90,
         maximumAngle: 170,
-        angleTolerance: 25,
+        angleTolerance: 20,
         postureTarget: 180,
-        postureTolerance: 15,
-        postureLimit: 50,
+        postureTolerance: 10,
+        postureLimit: 40,
     },
     Squat: {
         minimumAngle: 90,
         maximumAngle: 170,
-        angleTolerance: 30,
+        angleTolerance: 20,
         postureTarget: 180,
-        postureTolerance: 20,
-        postureLimit: 60,
+        postureTolerance: 10,
+        postureLimit: 40,
     },
 };
 

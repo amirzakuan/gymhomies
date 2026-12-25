@@ -5,9 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Models\WorkoutSession;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class WorkoutController extends Controller
 {
@@ -94,38 +95,36 @@ class WorkoutController extends Controller
         try {
             $validated = $request->validate([
                 'exercise_name' => 'required|string|max:255',
-                'sets'          => 'required|integer|min:1',
-                'reps'          => 'required|integer|min:1',
-                'weight'        => 'nullable|numeric|min:0',
-                'notes'         => 'nullable|string',
+                'sets' => 'required|integer|min:1',
+                'reps' => 'required|integer|min:1',
+                'weight' => 'nullable|numeric|min:0',
+                'notes' => 'nullable|string',
             ]);
 
             $workout = Auth::user()->workoutSessions()->create($validated);
 
-            // If saved via JavaScript Fetch / AJAX from the camera detector
             if ($request->expectsJson() || $request->wantsJson() || $request->isJson()) {
                 return response()->json([
-                    'status'  => 'success',
+                    'status' => 'success',
                     'message' => 'Workout saved successfully!',
-                    'data'    => $workout,
+                    'data' => $workout,
                 ], 201);
             }
 
-            // Standard Blade form redirect fallback
             return redirect()->route('dashboard')->with('success', 'Workout saved!');
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             if ($request->expectsJson() || $request->wantsJson() || $request->isJson()) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => 'Validation failed',
-                    'errors'  => $e->errors(),
+                    'errors' => $e->errors(),
                 ], 422);
             }
             throw $e;
         } catch (\Exception $e) {
             if ($request->expectsJson() || $request->wantsJson() || $request->isJson()) {
                 return response()->json([
-                    'status'  => 'error',
+                    'status' => 'error',
                     'message' => $e->getMessage(),
                 ], 500);
             }

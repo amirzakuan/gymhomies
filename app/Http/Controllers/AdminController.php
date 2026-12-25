@@ -6,6 +6,7 @@ use App\Models\Exercise;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -49,16 +50,17 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'age' => 'nullable|integer|min:13|max:120',
             'fitness_goal' => 'nullable|string|max:255',
             'is_admin' => 'boolean',
             'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
+        $validated['fitness_goal'] = $validated['fitness_goal'] ?: 'form_correction';
 
         if ($request->hasFile('profile_picture')) {
-            if ($user->profile_picture && file_exists(storage_path('app/public/' . $user->profile_picture))) {
-                unlink(storage_path('app/public/' . $user->profile_picture));
+            if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
+                Storage::disk('public')->delete($user->profile_picture);
             }
 
             $validated['profile_picture'] = $request->file('profile_picture')->store('profiles', 'public');
@@ -75,8 +77,8 @@ class AdminController extends Controller
             return redirect()->route('admin.users')->with('error', 'You cannot delete your own admin account.');
         }
 
-        if ($user->profile_picture && file_exists(storage_path('app/public/' . $user->profile_picture))) {
-            unlink(storage_path('app/public/' . $user->profile_picture));
+        if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
+            Storage::disk('public')->delete($user->profile_picture);
         }
 
         $user->delete();
@@ -89,24 +91,6 @@ class AdminController extends Controller
         $exercises = Exercise::orderBy('name')->get();
 
         return view('admin.exercises', ['exercises' => $exercises]);
-    }
-
-    public function editExercise(Exercise $exercise)
-    {
-        return view('admin.exercise-edit', ['exercise' => $exercise]);
-    }
-
-    public function updateExercise(Request $request, Exercise $exercise)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
-        ]);
-
-        $exercise->update($validated);
-
-        return redirect()->route('admin.exercises')->with('success', 'Exercise updated successfully.');
     }
 
     public function deleteExercise(Exercise $exercise)

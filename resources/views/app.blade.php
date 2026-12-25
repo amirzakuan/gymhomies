@@ -32,7 +32,7 @@
       @endif
       <li class="profile-nav">
         @if (Auth::user()->profile_picture)
-          <img src="{{ asset('storage/' . Auth::user()->profile_picture) }}" alt="Profile"
+          <img src="{{ route('profile.picture', Auth::user()) }}" alt="Profile"
             >
         @else
           <div class="avatar-placeholder" aria-hidden="true"></div>

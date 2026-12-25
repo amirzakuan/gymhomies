@@ -19,6 +19,11 @@
         @method('PUT')
 
         <div class="field-grid">
+          @if ($user->profile_picture)
+          <div class="profile-photo f full">
+            <img src="{{ route('profile.picture', $user) }}" alt="Current profile picture">
+          </div>
+          @endif
           <label class="f" for="name">Name
             <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" class="{{ $errors->has('name') ? 'field-error' : '' }}" required>
           </label>

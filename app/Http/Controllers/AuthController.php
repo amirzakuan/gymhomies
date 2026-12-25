@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
@@ -29,6 +31,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+
             return redirect()->intended('dashboard');
         }
 
@@ -75,6 +78,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 
@@ -97,14 +101,15 @@ class AuthController extends Controller
             'fitness_goal' => 'nullable|string|max:255',
             'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
+        $validated['fitness_goal'] = $validated['fitness_goal'] ?: 'form_correction';
 
         $user = Auth::user();
 
         // Handle profile picture upload
         if ($request->hasFile('profile_picture')) {
             // Delete old profile picture if it exists
-            if ($user->profile_picture && file_exists(storage_path('app/public/' . $user->profile_picture))) {
-                unlink(storage_path('app/public/' . $user->profile_picture));
+            if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
+                Storage::disk('public')->delete($user->profile_picture);
             }
 
             // Store new profile picture
@@ -115,5 +120,20 @@ class AuthController extends Controller
         $user->update($validated);
 
         return redirect()->route('profile')->with('success', 'Profile updated successfully!');
+    }
+
+    public function showProfilePicture(User $user): Response
+    {
+        if (Auth::id() !== $user->id && ! Auth::user()->isAdmin()) {
+            abort(403);
+        }
+
+        if (! $user->profile_picture || ! Storage::disk('public')->exists($user->profile_picture)) {
+            abort(404);
+        }
+
+        $path = Storage::disk('public')->path($user->profile_picture);
+
+        return response()->file($path);
     }
 }
